@@ -1,6 +1,6 @@
 # Aurvia Threshold Verification Dashboard
 
-A production-quality submission for the Aurvia pre-screening interview assignment. This single-command application features a FastAPI backend combined with a responsive, React-based CDN dashboard to analyze stream value deviation against a variance threshold.
+FastAPI backend with a React frontend for evaluating stream variance. This single-command application calculates stream deviation against a maximum variance threshold.
 
 ## Project Overview
 
@@ -10,8 +10,6 @@ This application computes the average (mean) of a series of numerical stream val
 - **CRITICAL**: One or more stream values deviate from the average by more than `max_variance`.
 
 ## Folder Structure
-
-The project has been laid out precisely in the requested configuration:
 
 ```
 aurvia-screening-app/
@@ -63,11 +61,9 @@ uvicorn app:app --reload
 Once running, open your web browser and navigate to:
 **[http://localhost:8000](http://localhost:8000)**
 
-The index.html frontend will load and communicate directly with the local FastAPI endpoint.
+The frontend index dashboard loads from port 8000 and connects to the FastAPI backend API.
 
 ## Example API Request
-
-You can interact directly with the backend API via HTTP POST.
 
 ### Endpoint
 `POST /api/threshold`
@@ -119,8 +115,7 @@ Any malformed inputs, missing parameters, strings, or negative variance values w
 }
 ```
 
-## Quality and Robustness Checklist
-- **Strict Pydantic Validation**: Uses strict mode in combination with robust custom pre-validators to prevent type-coercion (e.g., rejecting boolean values or strings like `"10"`).
-- **Graceful Exception Management**: Catches request validation exceptions and malformed JSON decode issues, returning them as clean, friendly user-facing lists with HTTP 400 Bad Request.
-- **Double Submit Guard**: Submit buttons are disabled during processing with active spinner states.
-- **Accessability & Responsiveness**: Leverages accessible labels, responsive viewport scales, flex/grid templates, and keyboard listeners (form submit on enter).
+## Features
+- **Strict Pydantic Validation**: Uses strict mode alongside custom pre-validators to reject boolean values and strings.
+- **Graceful Exception Management**: Intercepts request validation exceptions and malformed JSON decode issues, returning them as clean, friendly user-facing lists with HTTP 400 Bad Request.
+- **Form UX**: Submit buttons are disabled during processing with active spinner states. Focus is automatically placed on page load, and form submissions support keyboard shortcuts (Enter to submit, Clear to reset).

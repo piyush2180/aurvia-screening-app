@@ -1,39 +1,21 @@
-import os
 from typing import List, Union
 
-import pandas as pd
-import uvicorn
 from fastapi import FastAPI, Request, status
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, field_validator
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-app = FastAPI(
-    title="Threshold Verification API",
-    description="Backend service for analyzing stream values against acceptable variance thresholds.",
-    version="1.0.0"
-)
+app = FastAPI(title="Threshold Verification API")
 
 
 class ThresholdRequest(BaseModel):
-    stream_values: List[Union[int, float]] = Field(
-        ...,
-        description="List of numeric values in the stream. Cannot be empty."
-    )
-    max_variance: Union[int, float] = Field(
-        ...,
-        description="Maximum acceptable variance threshold. Must be >= 0."
-    )
+    stream_values: List[Union[int, float]] = Field(..., min_length=1)
+    max_variance: Union[int, float] = Field(..., ge=0)
 
     model_config = {
-        "strict": True,
-        "json_schema_extra": {
-            "example": {
-                "stream_values": [10, 15, 22, 19],
-                "max_variance": 5
-            }
-        }
+        "strict": True
     }
 
     @field_validator("stream_values", mode="before")
@@ -45,7 +27,6 @@ class ThresholdRequest(BaseModel):
             raise ValueError("Please enter at least one number.")
 
         for idx, item in enumerate(v):
-            # In Python, bool is a subclass of int, so we reject it explicitly
             if isinstance(item, bool):
                 raise ValueError(f"Value at index {idx} must be a number, not a boolean.")
             if not isinstance(item, (int, float)):
@@ -116,19 +97,11 @@ async def http_exception_handler(request: Request, exc: StarletteHTTPException):
     )
 
 
-@app.exception_handler(Exception)
-async def generic_exception_handler(request: Request, exc: Exception):
-    return JSONResponse(
-        status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-        content={"detail": ["An unexpected error occurred on the server. Please try again."]}
-    )
-
-
 @app.post("/api/threshold")
 async def check_threshold(payload: ThresholdRequest):
-    series = pd.Series(payload.stream_values)
-    average = float(series.mean())
-    max_deviation = float(series.sub(average).abs().max())
+    values = payload.stream_values
+    average = sum(values) / len(values)
+    max_deviation = max(abs(v - average) for v in values)
 
     status_str = "CRITICAL" if max_deviation > payload.max_variance else "STABLE"
 
@@ -138,31 +111,4 @@ async def check_threshold(payload: ThresholdRequest):
     }
 
 
-TEMPLATES_DIR = os.path.join(os.path.dirname(__file__), "templates")
-INDEX_HTML_PATH = os.path.join(TEMPLATES_DIR, "index.html")
-
-
-@app.get("/", response_class=HTMLResponse)
-async def serve_dashboard():
-    if not os.path.exists(INDEX_HTML_PATH):
-        return HTMLResponse(
-            content="""
-            <html>
-                <head><title>Error</title></head>
-                <body style="font-family: sans-serif; text-align: center; margin-top: 100px;">
-                    <h1>Configuration Error</h1>
-                    <p>The dashboard template was not found.</p>
-                </body>
-            </html>
-            """,
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR
-        )
-
-    with open(INDEX_HTML_PATH, "r", encoding="utf-8") as f:
-        html_content = f.read()
-
-    return HTMLResponse(content=html_content)
-
-
-if __name__ == "__main__":
-    uvicorn.run("app:app", host="0.0.0.0", port=8000, reload=True)
+app.mount("/", StaticFiles(directory="templates", html=True), name="templates")
