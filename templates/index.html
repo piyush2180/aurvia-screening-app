@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Threshold Verification Dashboard</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --primary-light: #eff6ff;
+            --background: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --text-light: #94a3b8;
+            --border: #e2e8f0;
+            --focus-ring: rgba(37, 99, 235, 0.2);
+            
+            --success: #10b981;
+            --success-bg: #ecfdf5;
+            --success-border: #a7f3d0;
+            
+            --danger: #ef4444;
+            --danger-bg: #fef2f2;
+            --danger-border: #fca5a5;
+            
+            --warning-bg: #fffbeb;
+            --warning-border: #fef3c7;
+            
+            --radius-lg: 16px;
+            --radius-md: 10px;
+            --radius-sm: 6px;
+            
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -4px rgba(0, 0, 0, 0.05);
+            --shadow-card: 0 20px 25px -5px rgba(59, 130, 246, 0.04), 0 10px 10px -5px rgba(59, 130, 246, 0.04);
+            
+            --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at top left, #eff6ff 0%, #dbeafe 40%, #f1f5f9 100%);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            line-height: 1.5;
+            padding: 20px;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 620px;
+            margin: 40px auto;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 32px;
+            animation: fadeInDown 0.5s ease-out;
+        }
+
+        .header h1 {
+            font-size: 2.25rem;
+            font-weight: 800;
+            color: #1e3a8a;
+            letter-spacing: -0.025em;
+            margin-bottom: 12px;
+            background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header p {
+            color: var(--text-muted);
+            font-size: 1rem;
+            font-weight: 400;
+            max-width: 480px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border);
+            padding: 40px;
+            box-shadow: var(--shadow-card);
+            transition: var(--transition);
+            animation: fadeInUp 0.5s ease-out;
+        }
+
+        .card:hover {
+            box-shadow: 0 25px 35px -5px rgba(59, 130, 246, 0.06), 0 12px 15px -5px rgba(59, 130, 246, 0.06);
+            transform: translateY(-2px);
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--text-main);
+            margin-bottom: 8px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px 16px;
+            font-size: 0.95rem;
+            font-family: inherit;
+            color: var(--text-main);
+            background-color: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            outline: none;
+            transition: var(--transition);
+        }
+
+        .form-input:focus {
+            background-color: #ffffff;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px var(--focus-ring);
+        }
+
+        .form-input::placeholder {
+            color: var(--text-light);
+        }
+
+        .form-help {
+            font-size: 0.775rem;
+            color: var(--text-muted);
+            margin-top: 6px;
+        }
+
+        .btn-group {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 16px;
+            margin-top: 32px;
+        }
+
+        .btn {
+            font-family: inherit;
+            font-size: 0.95rem;
+            font-weight: 600;
+            padding: 14px 24px;
+            border-radius: var(--radius-md);
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: var(--transition);
+            outline: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            color: #ffffff;
+            box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.15);
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%);
+            transform: translateY(-1px);
+            box-shadow: 0 10px 15px -3px rgba(37, 99, 235, 0.25);
+        }
+
+        .btn-primary:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        .btn-primary:disabled {
+            background-color: #93c5fd;
+            background-image: none;
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        .btn-secondary {
+            background-color: #f1f5f9;
+            color: var(--text-main);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background-color: #e2e8f0;
+            color: #0f172a;
+        }
+
+        .result-panel {
+            margin-top: 32px;
+            border-radius: var(--radius-md);
+            padding: 24px;
+            border: 1px solid transparent;
+            animation: slideInUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .result-panel.stable {
+            background-color: var(--success-bg);
+            border-color: var(--success-border);
+        }
+
+        .result-panel.critical {
+            background-color: var(--danger-bg);
+            border-color: var(--danger-border);
+        }
+
+        .result-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+
+        .result-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
+        .result-panel.stable .result-title {
+            color: #065f46;
+        }
+
+        .result-panel.critical .result-title {
+            color: #991b1b;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 9999px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .badge-stable {
+            background-color: #d1fae5;
+            color: #065f46;
+        }
+
+        .badge-critical {
+            background-color: #fee2e2;
+            color: #991b1b;
+        }
+
+        .result-details {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px dashed rgba(0, 0, 0, 0.05);
+            padding-bottom: 8px;
+        }
+
+        .detail-row:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .detail-label {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+        }
+
+        .detail-value {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .deviation-analysis {
+            margin-top: 20px;
+            border-top: 1px solid rgba(0, 0, 0, 0.06);
+            padding-top: 16px;
+        }
+
+        .analysis-title {
+            font-size: 0.825rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .deviation-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .deviation-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 10px;
+            border-radius: var(--radius-sm);
+            font-size: 0.775rem;
+            font-weight: 500;
+            border: 1px solid transparent;
+            transition: var(--transition);
+        }
+
+        .deviation-item.safe {
+            background-color: #e6fcf5;
+            border-color: #c3fae8;
+            color: #0c8569;
+        }
+
+        .deviation-item.exceeds {
+            background-color: #fff0f6;
+            border-color: #ffdeeb;
+            color: #d6336c;
+            font-weight: 600;
+            box-shadow: 0 2px 4px rgba(214, 51, 108, 0.05);
+        }
+
+        .val-pill {
+            font-weight: 700;
+            padding: 1px 4px;
+            background-color: rgba(255, 255, 255, 0.6);
+            border-radius: 4px;
+        }
+
+        .error-alert {
+            margin-top: 24px;
+            background-color: var(--danger-bg);
+            border: 1px solid var(--danger-border);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            animation: slideInUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .error-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #b91c1c;
+            font-weight: 700;
+            font-size: 0.95rem;
+            margin-bottom: 8px;
+        }
+
+        .error-list {
+            list-style-type: none;
+            padding-left: 0;
+        }
+
+        .error-item {
+            color: #7f1d1d;
+            font-size: 0.875rem;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: flex-start;
+            gap: 6px;
+        }
+
+        .error-item::before {
+            content: "•";
+            color: #ef4444;
+            font-weight: bold;
+        }
+
+        .footer {
+            text-align: center;
+            padding-top: 40px;
+            padding-bottom: 10px;
+            font-size: 0.775rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .spinner {
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top: 2px solid #ffffff;
+            width: 16px;
+            height: 16px;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(15px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+            
+            .card {
+                padding: 24px;
+            }
+            
+            .header h1 {
+                font-size: 1.75rem;
+            }
+            
+            .btn-group {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+            
+            .btn-secondary {
+                order: 2;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="root" class="app-container"></div>
+
+    <div class="footer">
+        Built for Aurvia Engineering Screening
+    </div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef, useMemo } = React;
+
+        function App() {
+            const [streamInput, setStreamInput] = useState('');
+            const [maxVarianceInput, setMaxVarianceInput] = useState('');
+            const [result, setResult] = useState(null);
+            const [errors, setErrors] = useState(null);
+            const [loading, setLoading] = useState(false);
+
+            const streamInputRef = useRef(null);
+
+            useEffect(() => {
+                if (streamInputRef.current) {
+                    streamInputRef.current.focus();
+                }
+            }, []);
+
+            const handleClear = () => {
+                setStreamInput('');
+                setMaxVarianceInput('');
+                setResult(null);
+                setErrors(null);
+                if (streamInputRef.current) {
+                    streamInputRef.current.focus();
+                }
+            };
+
+            const deviations = useMemo(() => {
+                if (!result) return [];
+                
+                const avg = result.average;
+                const threshold = Number(maxVarianceInput.trim());
+                
+                return streamInput.split(',')
+                    .map(v => v.trim())
+                    .filter(v => v !== '')
+                    .map(Number)
+                    .filter(v => !isNaN(v))
+                    .map(val => {
+                        const dev = Math.abs(val - avg);
+                        return {
+                            val,
+                            deviation: Number(dev.toFixed(2)),
+                            exceeds: dev > threshold
+                        };
+                    });
+            }, [result, streamInput, maxVarianceInput]);
+
+            const handleCheckMetrics = async (e) => {
+                if (e) e.preventDefault();
+
+                if (loading) return;
+                
+                setErrors(null);
+                setResult(null);
+
+                const validationErrors = [];
+
+                const trimmedStream = streamInput.trim();
+                if (!trimmedStream) {
+                    validationErrors.push("Please enter at least one number.");
+                }
+
+                let parsedValues = [];
+                if (trimmedStream) {
+                    const rawItems = trimmedStream.split(',').map(item => item.trim()).filter(item => item !== '');
+                    
+                    if (rawItems.length === 0) {
+                        validationErrors.push("Please enter at least one number.");
+                    } else {
+                        for (let item of rawItems) {
+                            const parsedNum = Number(item);
+                            if (isNaN(parsedNum) || item === '') {
+                                validationErrors.push(`"${item}" is not a valid number. Only numeric values are allowed.`);
+                            } else {
+                                parsedValues.push(parsedNum);
+                            }
+                        }
+                    }
+                }
+
+                const trimmedVariance = maxVarianceInput.trim();
+                if (!trimmedVariance) {
+                    validationErrors.push("Maximum variance is required.");
+                } else {
+                    const parsedVariance = Number(trimmedVariance);
+                    if (isNaN(parsedVariance)) {
+                        validationErrors.push("Variance must be a positive numeric value.");
+                    } else if (parsedVariance < 0) {
+                        validationErrors.push("Variance must be positive (greater than or equal to 0).");
+                    }
+                }
+
+                if (validationErrors.length > 0) {
+                    setErrors(validationErrors);
+                    return;
+                }
+
+                setLoading(true);
+
+                try {
+                    const response = await fetch('/api/threshold', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            stream_values: parsedValues,
+                            max_variance: Number(trimmedVariance)
+                        })
+                    });
+
+                    const data = await response.json();
+
+                    if (response.ok) {
+                        setResult(data);
+                    } else {
+                        if (data && data.detail) {
+                            if (Array.isArray(data.detail)) {
+                                setErrors(data.detail);
+                            } else {
+                                setErrors([data.detail]);
+                            }
+                        } else {
+                            setErrors(["An error occurred while verifying the threshold. Please check the inputs."]);
+                        }
+                    }
+                } catch (err) {
+                    setErrors(["Cannot connect to the backend server. Make sure it is running on port 8000."]);
+                } finally {
+                    setLoading(false);
+                }
+            };
+
+            return (
+                <div>
+                    <header className="header">
+                        <h1>Threshold Verification Dashboard</h1>
+                        <p>Analyze incoming stream values against an acceptable variance threshold.</p>
+                    </header>
+
+                    <main className="card">
+                        <form onSubmit={handleCheckMetrics} noValidate>
+                            <div className="form-group">
+                                <label className="form-label" htmlFor="stream_values">
+                                    Stream Values (comma-separated)
+                                </label>
+                                <input
+                                    id="stream_values"
+                                    ref={streamInputRef}
+                                    className="form-input"
+                                    type="text"
+                                    placeholder="10, 15, 22, 19, 8"
+                                    value={streamInput}
+                                    onChange={(e) => setStreamInput(e.target.value)}
+                                    disabled={loading}
+                                    aria-describedby="stream-help"
+                                    required
+                                />
+                                <div id="stream-help" className="form-help">
+                                    Supports integers, decimals, and spaces.
+                                </div>
+                            </div>
+
+                            <div className="form-group">
+                                <label className="form-label" htmlFor="max_variance">
+                                    Maximum Variance
+                                </label>
+                                <input
+                                    id="max_variance"
+                                    className="form-input"
+                                    type="text"
+                                    placeholder="5"
+                                    value={maxVarianceInput}
+                                    onChange={(e) => setMaxVarianceInput(e.target.value)}
+                                    disabled={loading}
+                                    aria-describedby="variance-help"
+                                    required
+                                />
+                                <div id="variance-help" className="form-help">
+                                    Must be a positive number (float or integer).
+                                </div>
+                            </div>
+
+                            <div className="btn-group">
+                                <button 
+                                    className="btn btn-primary" 
+                                    type="submit" 
+                                    disabled={loading}
+                                    aria-label="Submit metrics for analysis"
+                                >
+                                    {loading ? (
+                                        <>
+                                            <span className="spinner"></span>
+                                            <span>Processing...</span>
+                                        </>
+                                    ) : (
+                                        <>
+                                            <span>⚡ Check Metrics</span>
+                                        </>
+                                    )}
+                                </button>
+                                
+                                <button 
+                                    className="btn btn-secondary" 
+                                    type="button" 
+                                    onClick={handleClear}
+                                    disabled={loading}
+                                    aria-label="Clear inputs and results"
+                                >
+                                    Clear
+                                </button>
+                            </div>
+                        </form>
+
+                        {errors && (
+                            <div className="error-alert" role="alert">
+                                <div className="error-header">
+                                    <span>⚠️</span>
+                                    <span>Verification Issue</span>
+                                </div>
+                                <ul className="error-list">
+                                    {errors.map((err, index) => (
+                                        <li key={index} className="error-item">{err}</li>
+                                    ))}
+                                </ul>
+                            </div>
+                        )}
+
+                        {result && (
+                            <div className={`result-panel ${result.status === 'STABLE' ? 'stable' : 'critical'}`} role="region" aria-live="polite">
+                                <div className="result-header">
+                                    <span className="result-title">Analysis Result</span>
+                                    <span className={`badge ${result.status === 'STABLE' ? 'badge-stable' : 'badge-critical'}`}>
+                                        {result.status === 'STABLE' ? '✓ Stable' : '⚠ Critical'}
+                                    </span>
+                                </div>
+                                
+                                <div className="result-details">
+                                    <div className="detail-row">
+                                        <span className="detail-label">Computed Average</span>
+                                        <span className="detail-value">{result.average}</span>
+                                    </div>
+                                    <div className="detail-row">
+                                        <span className="detail-label">Status Summary</span>
+                                        <span className="detail-value" style={{ color: result.status === 'STABLE' ? 'var(--success)' : 'var(--danger)' }}>
+                                            {result.status === 'STABLE' 
+                                                ? 'Values within threshold limits' 
+                                                : 'Exceeded variance threshold limit'}
+                                        </span>
+                                    </div>
+                                </div>
+
+                                {deviations.length > 0 && (
+                                    <div className="deviation-analysis">
+                                        <div className="analysis-title" style={{ color: result.status === 'STABLE' ? '#065f46' : '#991b1b' }}>
+                                            Deviation Breakdown
+                                        </div>
+                                        <div className="deviation-list">
+                                            {deviations.map((item, idx) => (
+                                                <div key={idx} className={`deviation-item ${item.exceeds ? 'exceeds' : 'safe'}`}>
+                                                    <span className="val-pill">{item.val}</span>
+                                                    <span className="val-text">
+                                                        dev: {item.deviation} {item.exceeds ? '⚠️' : '✓'}
+                                                    </span>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+                        )}
+                    </main>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
